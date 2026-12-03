@@ -31,7 +31,7 @@ MQTT_HOST = os.getenv("MQTT_HOST", "broker.hivemq.com")
 MQTT_PORT = int(os.getenv("MQTT_PORT", "1883"))
 MODEL_PATH = os.getenv("MODEL_PATH", "model.pkl")
 SCALER_PATH = os.getenv("SCALER_PATH", "scaler.pkl")
-
+ 
 # PENTING: urutan dan nama fitur HARUS sama dengan saat model dilatih.
 # Pilihan yang tersedia dari ESP32: temp, hum, ppm, raw
 FEATURES = os.getenv("FEATURES", "temp,hum,ppm").split(",")
