@@ -1,12 +1,8 @@
-/* FireGuard Kitchen - dashboard
-   Subscribe : <BASE>/sensor, <BASE>/alarm, <BASE>/status
-   Publish   : <BASE>/cmd  (klik tabung gas / kompor -> mode simulasi di ESP32)
-   Membutuhkan mqtt.js (sudah dimuat di index.html) */
 (() => {
   'use strict';
 
-  // ================== KONFIGURASI ==================
-  const BASE_TOPIC = 'fireguard-felix-kristanto'; // samakan dengan ESP32 & ml-service
+
+  const BASE_TOPIC = 'fireguard-felix-kristanto'; 
   const BROKER_URL = 'wss://broker.hivemq.com:8884/mqtt';
   const T = {
     sensor: `${BASE_TOPIC}/sensor`,
@@ -17,7 +13,7 @@
   const ML_FRESH_MS = 15000;
   const ESP_TIMEOUT_MS = 20000;
 
-  // Skenario yang dikirim ke ESP32 saat diklik (sesuai tabel pengujian di laporan)
+  
   const SCENARIOS = {
     gas: { temp: 36, hum: 55, raw: 2000 },
     fire: { temp: 68, hum: 30, raw: 3000 },
@@ -32,7 +28,7 @@
   const $ = (id) => document.getElementById(id);
   const SVGNS = 'http://www.w3.org/2000/svg';
 
-  // ================== STYLE TAMBAHAN (animasi SVG) ==================
+  
   const style = document.createElement('style');
   style.textContent = `
     #fire .flame{transform-box:fill-box;transform-origin:50% 100%;animation:fgFlick .45s ease-in-out infinite alternate}
@@ -46,10 +42,10 @@
   `;
   document.head.appendChild(style);
 
-  // ================== STATE ==================
+  
   const state = {
     level: 0,
-    simScenario: null,   // 'gas' | 'fire' | null
+    simScenario: null,   
     soundOn: true,
     buzzer: 'off',
     lastStatusAt: 0,
@@ -58,7 +54,7 @@
     smokeKey: '',
   };
 
-  // ================== LOG ==================
+  
   const logBox = $('log');
   function log(tag, msg) {
     const t = new Date().toLocaleTimeString('id-ID', { hour12: false });
@@ -68,7 +64,7 @@
     while (logBox.children.length > 60) logBox.lastChild.remove();
   }
 
-  // ================== SUARA ALARM ==================
+  
   let ac = null, osc = null, gain = null, beepTimer = null;
   function audioInit() {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
@@ -116,7 +112,7 @@
   });
   renderSoundBtn();
 
-  // ================== ADEGAN SVG ==================
+  
   const paneR = $('paneR');
   paneR.style.transition = 'transform .8s ease';
   $('fire').style.pointerEvents = 'none';
@@ -183,7 +179,7 @@
     haze.style.opacity = level === 2 ? 0.45 : level === 1 ? 0.2 : 0;
     setSmoke(level);
 
-    // label level
+    
     const lv = $('level');
     lv.className = `level l${level}`;
     lv.textContent = LEVEL_NAME[level];
@@ -192,7 +188,7 @@
     state.level = level;
   }
 
-  // ================== PANEL DATA ==================
+  
   function tempNote(t) {
     if (t >= 60) return 'Sangat panas, indikasi api';
     if (t >= 45) return 'Suhu naik';
@@ -234,7 +230,7 @@
     $('dBuz').textContent = '-';
   }
 
-  // ================== MQTT ==================
+  
   const pillDot = $('dot');
   const connText = $('connText');
   function setConn(ok, text) {
@@ -287,7 +283,7 @@
     }
   });
 
-  // Watchdog: ESP32 mati / ML tidak merespons
+  
   setInterval(() => {
     const now = Date.now();
     if (state.lastStatusAt && now - state.lastStatusAt > ESP_TIMEOUT_MS) {
@@ -298,7 +294,7 @@
     }
   }, 2000);
 
-  // ================== INTERAKSI: KLIK TABUNG / KOMPOR ==================
+  
   function sendSim(name) {
     if (!client.connected) { log('CMD', 'belum terhubung ke broker'); return; }
     if (state.simScenario === name) {
@@ -314,13 +310,13 @@
   $('panHit').addEventListener('click', () => sendSim('gas'));
   $('fireHit').addEventListener('click', () => sendSim('fire'));
 
-  // ================== TEMA ==================
+  
   const themeSel = $('themeSel');
   const renderTheme = () => { $('themeInfo').textContent = THEMES[themeSel.value] || ''; };
   themeSel.addEventListener('change', renderTheme);
   renderTheme();
 
-  // ================== INIT ==================
+  
   setLamp('off');
   renderScene({ level: 0, window: 'closed', sprinkler: 'off', buzzer: 'off' });
 })();

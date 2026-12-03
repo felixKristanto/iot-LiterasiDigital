@@ -25,22 +25,22 @@ from pydantic import BaseModel
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("fireguard-ml")
 
-# ================== KONFIGURASI ==================
-BASE_TOPIC = os.getenv("BASE_TOPIC", "fireguard-felix-kristanto")  # harus sama dengan ESP32 & dashboard
+
+BASE_TOPIC = os.getenv("BASE_TOPIC", "fireguard-felix-kristanto")  
 MQTT_HOST = os.getenv("MQTT_HOST", "broker.hivemq.com")
 MQTT_PORT = int(os.getenv("MQTT_PORT", "1883"))
 MODEL_PATH = os.getenv("MODEL_PATH", "model.pkl")
 SCALER_PATH = os.getenv("SCALER_PATH", "scaler.pkl")
  
-# PENTING: urutan dan nama fitur HARUS sama dengan saat model dilatih.
-# Pilihan yang tersedia dari ESP32: temp, hum, ppm, raw
+
+
 FEATURES = os.getenv("FEATURES", "temp,hum,ppm").split(",")
 
 LABELS = {0: "aman", 1: "gas", 2: "api"}
 T_SENSOR = f"{BASE_TOPIC}/sensor"
 T_ALARM = f"{BASE_TOPIC}/alarm"
 
-# ================== MODEL ==================
+
 model = joblib.load(MODEL_PATH)
 scaler = joblib.load(SCALER_PATH) if os.path.exists(SCALER_PATH) else None
 log.info("Model dimuat: %s | fitur: %s | scaler: %s", type(model).__name__, FEATURES, bool(scaler))
@@ -79,7 +79,7 @@ def normalize(d: dict) -> dict:
     return d
 
 
-# ================== MQTT ==================
+
 state = {"connected": False, "last": None, "count": 0, "last_at": None}
 mqttc = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2,
                     client_id=f"fireguard-ml-{random.randint(0, 0xFFFFFF):06x}")
@@ -114,7 +114,7 @@ def on_message(client, userdata, msg):
         client.publish(T_ALARM, json.dumps(out), qos=0, retain=False)
         state.update(last=out, count=state["count"] + 1, last_at=time.time())
         log.info("sensor=%s -> level=%s (%.2f)", out["input"], result["level"], result["prob"])
-    except Exception as e:  # jangan sampai thread MQTT mati
+    except Exception as e:  
         log.exception("Gagal memproses pesan: %s", e)
 
 
@@ -133,7 +133,7 @@ async def lifespan(app: FastAPI):
     mqttc.disconnect()
 
 
-# ================== HTTP ==================
+
 app = FastAPI(title="FireGuard ML", lifespan=lifespan)
 
 
