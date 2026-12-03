@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+paho-mqtt>=2.0
+numpy
+joblib
+scikit-learn   # GANTI: samakan versinya dengan Colab (import sklearn; print(sklearn.__version__)), mis. scikit-learn==1.5.2
